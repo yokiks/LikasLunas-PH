@@ -28,7 +28,7 @@ const dohCards = [
 
 const routeMap: Record<(typeof cards)[number]['id'], string> = {
   library: '/(tabs)/library',
-  symptom: '/symptom',
+  symptom: '/(tabs)/symptom',
   safety: '/safety-alerts',
   handling: '/handling-guide',
   preparation: '/preparation-guide',
@@ -92,11 +92,11 @@ export default function HomeScreen() {
         <Text style={styles.heroSubtitle}>Explore verified Philippine herbal remedies and symptom-based guidance.</Text>
 
         <View style={styles.quickActionRow}>
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/(tabs)/library')} activeOpacity={0.85}>
+          <TouchableOpacity style={[styles.actionCard, styles.actionCardLeft]} onPress={() => router.push('/(tabs)/library')} activeOpacity={0.85}>
             <MaterialCommunityIcons name="leaf" size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>Herbal Library</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/symptom')} activeOpacity={0.85}>
+          <TouchableOpacity style={[styles.actionCard, styles.actionCardRight]} onPress={() => router.push('/(tabs)/symptom')} activeOpacity={0.85}>
             <MaterialCommunityIcons name="stethoscope" size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>Symptom Checker</Text>
           </TouchableOpacity>
@@ -212,12 +212,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
+    minHeight: 96,
     paddingVertical: spacing.normal,
-    paddingHorizontal: spacing.large,
-    marginRight: 10,
+    paddingHorizontal: spacing.normal,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
+  },
+  actionCardLeft: {
+    marginRight: 6,
+  },
+  actionCardRight: {
+    marginLeft: 6,
   },
   actionLabel: {
     marginTop: spacing.small,

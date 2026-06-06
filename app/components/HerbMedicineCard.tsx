@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Card from './ui/Card';
 import { colors, fontSizes, radius, spacing } from '../styles/theme';
 
@@ -23,16 +23,18 @@ type HerbMedicineCardProps = {
 };
 
 export default function HerbMedicineCard({ herb, onPress, wide = false }: HerbMedicineCardProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
   const imageSource = herb.imageSource ?? (herb.imageUrl ? { uri: herb.imageUrl } : undefined);
 
   return (
     <Card style={[styles.card, wide && styles.cardWide]}>
       <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
-      <View style={styles.row}>
+      <View style={[styles.row, compact && styles.rowCompact]}>
         {imageSource ? (
-          <Image source={imageSource} style={styles.image} resizeMode="cover" />
+          <Image source={imageSource} style={[styles.image, compact && styles.imageCompact]} resizeMode="cover" />
         ) : (
-          <View style={styles.imagePlaceholder}>
+          <View style={[styles.imagePlaceholder, compact && styles.imageCompact]}>
             <Text style={styles.placeholderText}>Herb</Text>
           </View>
         )}
@@ -64,11 +66,20 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
   },
+  rowCompact: {
+    flexDirection: 'column',
+  },
   image: {
     width: 90,
     height: 90,
     borderRadius: radius.medium,
     marginRight: spacing.normal,
+  },
+  imageCompact: {
+    width: '100%',
+    height: 150,
+    marginRight: 0,
+    marginBottom: spacing.normal,
   },
   imagePlaceholder: {
     width: 90,
@@ -130,4 +141,3 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.sm,
   },
 });
-

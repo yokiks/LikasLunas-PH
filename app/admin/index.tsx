@@ -9,6 +9,9 @@ import {
   RefreshControl,
   TextInput,
   Image,
+  useWindowDimensions,
+  SafeAreaView,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors } from '../styles/theme';
@@ -24,12 +27,18 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function AdminDashboardScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const compact = width < 390;
   const { logout } = useAdmin();
   const [herbs, setHerbs] = useState<HerbalRemedy[]>([]);
   const [filteredHerbs, setFilteredHerbs] = useState<HerbalRemedy[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [stats, setStats] = useState({ totalHerbs: 0, totalCategories: 0, lastUpdated: null });
+  const [stats, setStats] = useState<{ totalHerbs: number; totalCategories: number; lastUpdated: string | null }>({
+    totalHerbs: 0,
+    totalCategories: 0,
+    lastUpdated: null,
+  });
 
   useEffect(() => {
     loadHerbs();
@@ -116,11 +125,11 @@ export default function AdminDashboardScreen() {
   };
 
   const renderHerbCard = ({ item }: { item: HerbalRemedy }) => (
-    <View style={styles.herbCard}>
+    <View style={[styles.herbCard, compact && styles.herbCardCompact]}>
       {getHerbImageSource(item) ? (
-        <Image source={getHerbImageSource(item)} style={styles.herbImage} />
+        <Image source={getHerbImageSource(item)} style={[styles.herbImage, compact && styles.herbCardCompactImage]} />
       ) : (
-        <View style={styles.herbImagePlaceholder}>
+        <View style={[styles.herbImagePlaceholder, compact && styles.herbCardCompactImage]}>
           <MaterialCommunityIcons name="leaf" size={30} color="#9E9E9E" />
         </View>
       )}
@@ -134,9 +143,11 @@ export default function AdminDashboardScreen() {
           {item.description}
         </Text>
       </View>
-      <View style={styles.herbActions}>
-        <TouchableOpacity
+      <View style={[styles.herbActions, compact && styles.herbActionsCompact]}>
+      <TouchableOpacity
           style={styles.actionButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${item.name}`}
           onPress={() =>
             router.push({
               pathname: '/admin/herb-form',
@@ -148,6 +159,8 @@ export default function AdminDashboardScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.actionButton, styles.deleteButton]}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.name}`}
           onPress={() => handleDelete(item.id, item.name)}
         >
           <MaterialCommunityIcons name="trash-can" size={18} color="#C62828" />
@@ -157,14 +170,14 @@ export default function AdminDashboardScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <View>
           <Text style={styles.headerTitle}>Admin Dashboard</Text>
           <Text style={styles.headerSubtitle}>Manage herbal remedies</Text>
         </View>
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} accessibilityRole="button" accessibilityLabel="Logout">
           <MaterialCommunityIcons name="logout" size={20} color="#C62828" />
         </TouchableOpacity>
       </View>
@@ -180,6 +193,9 @@ export default function AdminDashboardScreen() {
           <Text style={styles.statLabel}>Categories</Text>
         </View>
       </View>
+      {stats.lastUpdated ? (
+        <Text style={styles.lastUpdated}>Last updated {new Date(stats.lastUpdated).toLocaleDateString()}</Text>
+      ) : null}
 
       {/* Search */}
       <View style={styles.searchContainer}>
@@ -198,6 +214,8 @@ export default function AdminDashboardScreen() {
         <TouchableOpacity
           style={[styles.actionBtn, styles.actionBtnPrimary]}
           onPress={() => router.push('/admin/herb-form')}
+          accessibilityRole="button"
+          accessibilityLabel="Add herb"
         >
           <MaterialCommunityIcons name="plus" size={20} color="#FFF" />
           <Text style={styles.actionBtnText}>Add Herb</Text>
@@ -205,6 +223,8 @@ export default function AdminDashboardScreen() {
         <TouchableOpacity
           style={[styles.actionBtn, styles.actionBtnSecondary]}
           onPress={() => router.push('/admin/export')}
+          accessibilityRole="button"
+          accessibilityLabel="Export herb data"
         >
           <MaterialCommunityIcons name="download" size={20} color={colors.primary} />
           <Text style={[styles.actionBtnText, { color: colors.primary }]}>Export</Text>
@@ -222,16 +242,28 @@ export default function AdminDashboardScreen() {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <MaterialCommunityIcons
-              name="leaf"
-              size={48}
-              color="#CCC"
-            />
-            <Text style={styles.emptyText}>No herbs found</Text>
+            {loading ? (
+              <>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={styles.emptyText}>Loading herbs...</Text>
+              </>
+            ) : (
+              <>
+                <MaterialCommunityIcons
+                  name={searchQuery.trim() ? 'magnify-close' : 'leaf'}
+                  size={48}
+                  color="#CCC"
+                />
+                <Text style={styles.emptyText}>{searchQuery.trim() ? 'No matching herbs' : 'No herbs found'}</Text>
+                <Text style={styles.emptySubtext}>
+                  {searchQuery.trim() ? 'Try another keyword or clear your search.' : 'Add your first herb to begin managing the catalog.'}
+                </Text>
+              </>
+            )}
           </View>
         }
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -247,7 +279,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 16,
-    paddingTop: 20,
   },
   headerTitle: {
     fontSize: 24,
@@ -257,7 +288,6 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.7)',
-    marginTop: 2,
   },
   logoutButton: {
     padding: 8,
@@ -267,7 +297,8 @@ const styles = StyleSheet.create({
   statsContainer: {
     flexDirection: 'row',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: 8,
     gap: 12,
   },
   statCard: {
@@ -292,6 +323,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 4,
+  },
+  lastUpdated: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '600',
   },
   searchContainer: {
     flexDirection: 'row',
@@ -355,11 +393,18 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  herbCardCompact: {
+    flexDirection: 'column',
+  },
   herbImage: {
     width: 80,
     height: 80,
     backgroundColor: '#F5F5F5',
     resizeMode: 'cover',
+  },
+  herbCardCompactImage: {
+    width: '100%',
+    height: 150,
   },
   herbImagePlaceholder: {
     width: 80,
@@ -388,7 +433,6 @@ const styles = StyleSheet.create({
   herbCategory: {
     fontSize: 10,
     color: '#999',
-    marginTop: 2,
     backgroundColor: '#F5F5F5',
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -407,6 +451,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
     gap: 8,
+  },
+  herbActionsCompact: {
+    justifyContent: 'flex-end',
+    paddingHorizontal: 12,
+    paddingBottom: 12,
   },
   actionButton: {
     width: 36,
@@ -428,5 +477,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     marginTop: 12,
+    fontWeight: '700',
+  },
+  emptySubtext: {
+    marginTop: 6,
+    color: '#999',
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    paddingHorizontal: 24,
   },
 });

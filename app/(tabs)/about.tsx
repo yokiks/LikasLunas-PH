@@ -23,10 +23,10 @@ export default function AboutScreen() {
         <Text style={styles.sectionText}>Herbal recommendations are based on DOH-approved medicinal plants and trusted Philippine herbal wellness sources.</Text>
         <Text style={styles.sectionText}>This includes the DOH-approved herbal list published at:</Text>
         <Text style={styles.link} onPress={() => Linking.openURL('https://www.philippineherbalmedicine.org/doh_herbs.htm')}>
-          https://www.philippineherbalmedicine.org/doh_herbs.htm
+          Philippine Herbal Medicine DOH Herbs
         </Text>
         <Text style={styles.link} onPress={() => Linking.openURL('https://doh.gov.ph')}>
-          https://doh.gov.ph
+          Department of Health Philippines
         </Text>
       </View>
       <View style={styles.section}>
@@ -118,4 +118,3 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
 });
-

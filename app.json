@@ -4,6 +4,7 @@
     "slug": "likaslunas-ph",
     "scheme": "likaslunas",
     "version": "1.0.0",
+    "icon": "./src/images/LikasLunas_ICON.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "platforms": [
@@ -11,6 +12,14 @@
       "android",
       "web"
     ],
+    "web": {
+      "bundler": "metro",
+      "name": "LikasLunas PH",
+      "shortName": "LikasLunas",
+      "themeColor": "#1B5E20",
+      "backgroundColor": "#F8FBF4",
+      "favicon": "./src/images/LikasLunas_ICON.png"
+    },
     "splash": {
       "backgroundColor": "#E8F5E9"
     },
@@ -18,10 +27,12 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": "./src/images/LikasLunas_ICON.png"
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./src/images/LikasLunas_ICON.png",
         "backgroundColor": "#E8F5E9"
       },
       "package": "com.dev.francis.likaslunasph"

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView, SafeAreaView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors } from '../styles/theme';
 import { exportData } from '../utils/adminStorage';
@@ -27,11 +27,14 @@ export default function AdminExportScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.contentContainer}>
       <View style={styles.header}>
         <Text style={styles.title}>Export Data</Text>
         <Text style={styles.subtitle}>Copy the JSON below to create a backup or share with your mobile data process.</Text>
       </View>
+
+      {loading ? <ActivityIndicator size="large" color={colors.primary} style={styles.loader} /> : null}
 
       <TextInput
         style={styles.jsonOutput}
@@ -46,7 +49,8 @@ export default function AdminExportScreen() {
       <TouchableOpacity style={styles.doneButton} onPress={() => router.back()}>
         <Text style={styles.doneButtonText}>Done</Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -82,6 +86,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.text,
     marginBottom: 20,
+  },
+  loader: {
+    marginBottom: 12,
   },
   doneButton: {
     backgroundColor: colors.primary,

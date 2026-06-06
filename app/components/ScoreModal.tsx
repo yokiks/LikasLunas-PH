@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { colors, fontSizes, radius, shadow, spacing } from '../styles/theme';
 
 type ScoreModalProps = {
@@ -11,6 +11,8 @@ type ScoreModalProps = {
 };
 
 export default function ScoreModal({ visible, score, total, onRetry, onClose }: ScoreModalProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
   const percentage = Math.round((score / Math.max(total, 1)) * 100);
   const remark =
     percentage >= 85
@@ -36,11 +38,11 @@ export default function ScoreModal({ visible, score, total, onRetry, onClose }: 
             <Text style={styles.resultLabel}>Total Questions:</Text>
             <Text style={styles.resultValue}>{total}</Text>
           </View>
-          <View style={styles.actionRow}>
-            <Pressable style={[styles.button, styles.buttonSpacer]} onPress={onRetry}>
+          <View style={[styles.actionRow, compact && styles.actionRowCompact]}>
+            <Pressable style={[styles.button, !compact && styles.buttonSpacer]} onPress={onRetry}>
               <Text style={styles.buttonText}>Retry</Text>
             </Pressable>
-            <Pressable style={[styles.button, styles.closeButton]} onPress={onClose}>
+            <Pressable style={[styles.button, styles.closeButton, compact && styles.closeButtonCompact]} onPress={onClose}>
               <Text style={[styles.buttonText, styles.closeButtonText]}>Close</Text>
             </Pressable>
           </View>
@@ -111,6 +113,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  actionRowCompact: {
+    flexDirection: 'column',
+  },
   button: {
     flex: 1,
     backgroundColor: colors.secondary,
@@ -126,6 +131,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primary,
   },
+  closeButtonCompact: {
+    marginTop: spacing.small,
+  },
   buttonText: {
     color: '#FFFFFF',
     fontWeight: '800',
@@ -134,4 +142,3 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
 });
-

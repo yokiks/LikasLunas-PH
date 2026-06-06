@@ -9,6 +9,8 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -56,8 +58,10 @@ const COMMON_SYMPTOMS = [
 
 export default function HerbFormScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { herbId } = useLocalSearchParams<{ herbId?: string }>();
   const isEditing = !!herbId;
+  const compact = width < 390;
   const defaultImage = typeof herbId === 'string' ? herbImages[herbId] : undefined;
 
   const [loading, setLoading] = useState(isEditing);
@@ -284,11 +288,16 @@ export default function HerbFormScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
@@ -301,7 +310,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Image Section */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Herb Image</Text>
           {form.imageBase64 || defaultImage ? (
             <View style={styles.imageContainer}>
@@ -331,7 +340,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Basic Information */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Basic Information</Text>
           <FormField
             label="Herb Name"
@@ -374,7 +383,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Medicinal Information */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Medicinal Information</Text>
           <ChipInput
             label="Medicinal Uses"
@@ -386,7 +395,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Symptoms */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Symptoms Treated</Text>
           <ChipInput
             label="Add Symptoms"
@@ -408,7 +417,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Usage Instructions */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Usage Instructions</Text>
           <FormField
             label="Preparation Method"
@@ -452,7 +461,7 @@ export default function HerbFormScreen() {
         </View>
 
         {/* Additional Information */}
-        <View style={styles.section}>
+        <View style={[styles.section, compact && styles.sectionCompact]}>
           <Text style={styles.sectionTitle}>Additional Information</Text>
           <FormField
             label="Fun Fact"
@@ -488,7 +497,8 @@ export default function HerbFormScreen() {
           />
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -496,6 +506,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+  },
+  keyboardView: {
+    flex: 1,
   },
   scrollContent: {
     paddingBottom: 20,
@@ -512,7 +525,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 16,
-    paddingTop: 20,
   },
   headerTitle: {
     fontSize: 18,
@@ -529,6 +541,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
+  },
+  sectionCompact: {
+    marginHorizontal: 12,
+    paddingHorizontal: 12,
   },
   sectionTitle: {
     fontSize: 16,
@@ -570,6 +586,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     borderStyle: 'dashed',
     borderRadius: 8,
+    minHeight: 132,
     paddingVertical: 32,
     alignItems: 'center',
     justifyContent: 'center',

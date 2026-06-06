@@ -4,16 +4,7 @@ module.exports = function(api) {
     presets: ['babel-preset-expo'],
     plugins: [
       'expo-router/babel',
-      [
-        'module-resolver',
-        {
-          root: ['./'],
-          alias: {
-            '@': './src',
-          },
-          extensions: ['.tsx', '.ts', '.js', '.json'],
-        },
-      ],
+      'react-native-reanimated/plugin',
     ],
   };
 };

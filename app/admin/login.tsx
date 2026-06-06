@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  SafeAreaView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors } from '../styles/theme';
@@ -48,15 +49,16 @@ export default function AdminLoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <View style={styles.header}>
             <MaterialCommunityIcons
-              name="shield-admin"
+              name="shield-account"
               size={60}
               color={colors.primary}
             />
@@ -114,11 +116,7 @@ export default function AdminLoginScreen() {
               </Text>
             </TouchableOpacity>
 
-            <View style={styles.demoCredentialsContainer}>
-              <Text style={styles.demoCredentialsTitle}>Demo Credentials</Text>
-              <Text style={styles.demoCredentials}>Username: admin</Text>
-              <Text style={styles.demoCredentials}>Password: LikasLunas2024</Text>
-            </View>
+            <Text style={styles.securityNote}>Authorized administrators only.</Text>
           </View>
 
           <TouchableOpacity
@@ -129,7 +127,8 @@ export default function AdminLoginScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -137,6 +136,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+  },
+  keyboardView: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
@@ -225,26 +227,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  demoCredentialsContainer: {
+  securityNote: {
     backgroundColor: '#E8F5E9',
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
-    paddingHorizontal: 12,
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 18,
+    textAlign: 'center',
+    paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 6,
     marginTop: 20,
-  },
-  demoCredentialsTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primary,
-    marginBottom: 6,
-  },
-  demoCredentials: {
-    fontSize: 12,
-    color: colors.text,
-    marginBottom: 2,
-    fontFamily: 'monospace',
   },
   backButton: {
     paddingVertical: 12,

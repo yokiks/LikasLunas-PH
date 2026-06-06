@@ -16,10 +16,18 @@ export default function HerbDetailScreen() {
     }, [])
   );
 
-  const herb = catalogHerbs.find((item) => item.id === herbId) || catalogHerbs[0];
+  const herb = catalogHerbs.find((item) => item.id === herbId);
 
   if (!herb) {
-    return null;
+    return (
+      <View style={styles.notFound}>
+        <Text style={styles.sectionTitle}>Herb not found</Text>
+        <Text style={styles.sectionText}>The herb you requested is unavailable or has been removed.</Text>
+        <TouchableOpacity style={styles.notFoundButton} onPress={() => router.back()}>
+          <Text style={styles.notFoundButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
@@ -228,5 +236,21 @@ const styles = StyleSheet.create({
   marginTop: {
     marginTop: spacing.small,
   },
+  notFound: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.large,
+    backgroundColor: colors.background,
+  },
+  notFoundButton: {
+    marginTop: spacing.large,
+    backgroundColor: colors.primary,
+    borderRadius: 16,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  notFoundButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
 });
-

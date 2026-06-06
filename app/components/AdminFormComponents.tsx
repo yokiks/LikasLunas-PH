@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { colors } from '../styles/theme';
 
@@ -39,7 +39,7 @@ export function FormField({
           styles.input,
           multiline && styles.multilineInput,
           !editable && styles.disabledInput,
-          error && styles.errorInput,
+          !!error && styles.errorInput,
         ]}
         value={value}
         onChangeText={onChangeText}
@@ -114,6 +114,8 @@ export function ChipInput({
   error,
 }: ChipInputProps) {
   const [inputValue, setInputValue] = React.useState('');
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
 
   const handleAdd = () => {
     if (inputValue.trim()) {
@@ -125,7 +127,7 @@ export function ChipInput({
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.chipInputWrapper}>
+      <View style={[styles.chipInputWrapper, compact && styles.chipInputWrapperCompact]}>
         <TextInput
           style={styles.chipInput}
           value={inputValue}
@@ -135,7 +137,7 @@ export function ChipInput({
           onSubmitEditing={handleAdd}
         />
         <TouchableOpacity
-          style={styles.chipAddButton}
+          style={[styles.chipAddButton, compact && styles.chipAddButtonCompact]}
           onPress={handleAdd}
         >
           <Text style={styles.chipAddButtonText}>Add</Text>
@@ -221,17 +223,28 @@ export function AdminButton({
   loading = false,
   disabled = false,
 }: AdminButtonProps) {
+  const variantStyles = {
+    primary: styles.buttonPrimary,
+    secondary: styles.buttonSecondary,
+    danger: styles.buttonDanger,
+  };
+  const textStyles = {
+    primary: styles.buttonTextPrimary,
+    secondary: styles.buttonTextSecondary,
+    danger: styles.buttonTextPrimary,
+  };
+
   return (
     <TouchableOpacity
       style={[
         styles.button,
-        styles[`button${variant.charAt(0).toUpperCase() + variant.slice(1)}`],
+        variantStyles[variant],
         (disabled || loading) && styles.buttonDisabled,
       ]}
       onPress={onPress}
       disabled={disabled || loading}
     >
-      <Text style={styles.buttonText}>
+      <Text style={[styles.buttonText, textStyles[variant]]}>
         {loading ? 'Loading...' : title}
       </Text>
     </TouchableOpacity>
@@ -304,6 +317,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 8,
   },
+  chipInputWrapperCompact: {
+    flexDirection: 'column',
+  },
   chipInput: {
     flex: 1,
     borderWidth: 1,
@@ -318,8 +334,13 @@ const styles = StyleSheet.create({
   chipAddButton: {
     backgroundColor: colors.primary,
     paddingHorizontal: 16,
+    minHeight: 44,
     borderRadius: 8,
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  chipAddButtonCompact: {
+    width: '100%',
   },
   chipAddButtonText: {
     color: '#FFF',
@@ -339,11 +360,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     backgroundColor: colors.primary,
     borderRadius: 16,
+    maxWidth: '100%',
   },
   chipText: {
     color: '#FFF',
     fontSize: 12,
     fontWeight: '500',
+    flexShrink: 1,
   },
   chipRemove: {
     color: '#FFF',
@@ -388,9 +411,12 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   button: {
+    minHeight: 48,
     paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     marginVertical: 8,
   },
   buttonPrimary: {
@@ -408,8 +434,14 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    color: '#FFF',
     fontSize: 16,
     fontWeight: '600',
+    textAlign: 'center',
+  },
+  buttonTextPrimary: {
+    color: '#FFF',
+  },
+  buttonTextSecondary: {
+    color: colors.primary,
   },
 });

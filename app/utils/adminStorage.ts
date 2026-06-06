@@ -196,14 +196,20 @@ export async function updateHerb(
     return newOverride;
   }
 
-  herbs[index] = {
-    ...herbs[index],
+  const existingHerb = herbs[index];
+  if (!existingHerb) return null;
+
+  const updatedHerb: HerbalRemedy = {
+    ...existingHerb,
     ...updates,
+    id,
+    createdAt: existingHerb.createdAt,
     updatedAt: new Date().toISOString(),
   };
+  herbs[index] = updatedHerb;
 
   await AsyncStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(herbs));
-  return herbs[index];
+  return updatedHerb;
 }
 
 export async function deleteHerb(id: string): Promise<boolean> {
