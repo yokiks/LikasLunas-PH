@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "LikasLunas PH",
+    "slug": "likaslunas-ph",
+    "scheme": "likaslunas",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "splash": {
+      "backgroundColor": "#E8F5E9"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E8F5E9"
+      },
+      "package": "com.dev.francis.likaslunasph"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "75310a21-5e2a-47b8-8d5e-9ec6ba2b5e80"
+      }
+    }
+  }
+}
